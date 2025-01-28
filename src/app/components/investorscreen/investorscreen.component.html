@@ -1,0 +1,168 @@
+<!--
+
+UI Design by:
+
+https://uidesigndaily.com/posts/sketch-user-cards-card-day-1044
+
+-->
+<section
+  style="
+    background-color: black;
+    height: 100vh;
+    width: 100vw;
+    max-width: 100%;
+    max-height: 100%;
+  "
+>
+  <div
+    class="container-fluid"
+    style="
+      background-color: black;
+      height: 100vh;
+      width: 100vw;
+      max-width: 100%;
+      max-height: 100%;
+    "
+  >
+    <div class="startup-container">
+      <div
+        [@slideInOut]="'in'"
+        id="overlay"
+        *ngIf="current_startup && current_state == 1"
+      >
+        <div class="card">
+          <h1 style="color: green">Bidding</h1>
+          <img
+            src="{{
+              current_startup.profile ?? '/assets/investor_fallback.png'
+            }}"
+            alt="user profile"
+          />
+          <h1>
+            {{ current_startup.name }}
+          </h1>
+          <!-- <div class="buttons">
+            <a class="presentation-btn" href="{{ current_startup.ppt }}"
+              >View PPT</a
+            >&nbsp;
+            <a
+              class="presentation-btn"
+              href="{{ current_startup.ppt }}"
+              download="{{ current_startup.ppt }}"
+              >Download PPT</a
+            >
+          </div> -->
+          <h3>
+            <span *ngIf="has_bid" style="color: green"
+              >Current Bid: {{ this.current_bid }}</span
+            >
+            <span *ngIf="!has_bid" style="color: red"
+              >You have not made your bid yet.</span
+            >
+          </h3>
+          <form class="login" [formGroup]="firstFormGroup">
+            <div class="login__field">
+              <input
+                formControlName="amount"
+                required
+                type="number"
+                max="24"
+                min="0"
+                step="1"
+                class="login__input"
+                placeholder="Amount"
+                (input)="onSliderChange($event)"
+              />
+            </div>
+            <div class="slider">
+              <div class="values">
+                <p>0</p>
+                <p>24</p>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="24"
+                step="1"
+                formControlName="amount"
+                (input)="onSliderChange($event)"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="button login__submit"
+              [disabled]="current_bid === firstFormGroup.get('amount')!.value"
+              (click)="submit()"
+            >
+              <span class="button__text">{{
+                this.has_bid ? "Edit Bid" : "Make Bid"
+              }}</span>
+              <i class="button__icon fas fa-chevron-right"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="startups">
+        <div *ngFor="let s of startups" class="card-wrapper">
+          <div class="card" [class.current]="current_startup_id === s.id">
+            <div class="image-wrapper">
+              <img src="{{ getImage(s.image) }}" alt="user profile" />
+            </div>
+            <div class="text-wrapper">
+              <h1>{{ s.name }}</h1>
+              <!-- <a href="{{ s.ppt }}" class="presentation-btn">View PPT</a> -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="history-panel">
+      <div class="user-info">
+        <img
+          class="user-image"
+          src="{{ getImage(investor_profile?.image) }}"
+          alt="User Image"
+        />
+        <div class="welcome-text">
+          <span>Welcome</span>
+          <h2 class="username">{{ this.investor_profile?.name ?? "" }}</h2>
+        </div>
+      </div>
+      <div
+        *ngFor="
+          let _ of [].constructor(this.current_day) as list;
+          let day = index
+        "
+        class="day"
+      >
+        <div class="space-btwin-align-center day-label">
+          <h3>Day {{ day + 1 }}</h3>
+          <span>{{ total_bid_on(day) }} Lakhs</span>
+        </div>
+        <div
+          *ngFor="let startup of startups_on_day(day + 1)"
+          class="space-btwin-align-center"
+        >
+          <span>{{ startup.name }}</span>
+          <span
+            [ngClass]="{
+              accepted:
+                startup.total_bid >= TTMM_REQUIRED_AMOUNT &&
+                startup.id != current_startup_id,
+              rejected:
+                startup.total_bid < TTMM_REQUIRED_AMOUNT &&
+                startup.id != current_startup_id
+            }"
+          >
+            {{ startup.bid }}
+          </span>
+        </div>
+      </div>
+      <div class="space-btwin-align-center">
+        <h3>Total</h3>
+        <span>{{ total_bid_on() }} Lakhs</span>
+      </div>
+    </div>
+  </div>
+</section>

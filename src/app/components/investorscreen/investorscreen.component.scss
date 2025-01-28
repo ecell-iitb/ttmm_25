@@ -1,0 +1,337 @@
+.container-fluid {
+  display: flex;
+  overflow: hidden;
+  /* This makes the .container-fluid a flex container */
+  flex-wrap: nowrap;
+  /* This prevents the items from wrapping onto the next line */
+}
+
+.startup-container {
+  position: relative;
+  flex: 3;
+  height: 100%;
+}
+
+.history-panel {
+  flex: 1;
+  height: 100%;
+}
+
+.startups {
+  display: grid;
+  grid-template-rows: repeat(2, 1fr); // Create a 2-row grid
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.5625em; // Set the gap between grid items
+  height: 100%;
+  padding: 0.5em;
+}
+
+
+.card {
+  color: #7f7496;
+  background-color: #6f6f6f36;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.4);
+  border: 1px solid #cded09;
+  border-radius: 0.3125em;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .image-wrapper {
+    padding: 1em 1em;
+    overflow: hidden;
+  }
+
+  img {
+    border-radius: 50%;
+    border: 0.3125em solid #cded09;
+    width: 8em;
+    height: 8em;
+    object-fit: cover;
+  }
+
+  // .text-wrapper {
+  //   flex-direction: column;
+  //   flex-grow: 1
+  // }
+
+  .presentation-btn {
+    background-color: #cded09;
+    color: black;
+    border-radius: 5%;
+    // padding: 5px 0;
+    font-weight: 600;
+    font-size: 120%;
+    width: 20em;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 0.3em;
+  }
+}
+
+.card.current {
+  background-color: #6ee83e36;
+}
+
+// .card .buttons{
+// 	display: flex;
+// 	gap: 10px;
+// }
+// .card .buttons a{
+// 	background-color: #cded09;
+// 	color: black;
+// 	// padding: 5px 0;
+// 	font-weight: 600;
+// 	width: 150px;
+// 	height: 40px;
+// 	display: flex;
+// 	align-items: center;
+// 	justify-content: center;
+// }
+// .card img {
+// 	border-radius: 50%;
+// 	border: 0.3125em solid #1d0e2e;
+// 	width: 150px;
+// 	height: 150px;
+// }
+
+// .card h1 {
+// 	font-size: 2rem;
+// 	margin: 5px 0 10px 0;
+// 	color: white;
+// }
+
+// .card p {
+// 	margin-top: auto;
+// 	font-size: 0.8rem;
+// 	margin-bottom: 3.4375em;
+// }
+.card input[type="number"] {
+  width: 20em;
+  margin-top: 1em;
+  height: 40px;
+  margin-bottom: 1em;
+  padding: 0.6em;
+  font-weight: bold;
+  font-size: 20px;
+  border: none;
+  outline: none;
+}
+
+.card input[type="number"]:focus {
+  outline: none;
+  border: none;
+}
+
+.card .slider .values {
+  display: flex;
+  justify-content: space-between;
+  height: 20px;
+}
+
+.card .slider .values p {
+  color: white;
+  font-size: 18px;
+}
+
+.card input[type="range"] {
+  -webkit-appearance: none;
+  height: 10px;
+  width: 25em;
+  color: white;
+  background-color: #6f6f6f36;
+  -webkit-transition: .2s;
+  border-radius: 50px;
+  margin-top: 20px;
+}
+
+.card input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 0;
+  background: #cded09;
+  cursor: pointer;
+}
+
+.card input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 0;
+  background: #cded09;
+  cursor: pointer;
+}
+
+button[type="submit"] {
+  background: #cded09;
+  width: 310px;
+  border: none;
+  outline: none;
+  height: 40px;
+  font-weight: bold;
+  font-size: 20px;
+  margin-top: 30px;
+  transition: linear 0.3s background-color, linear 0.3s color;
+}
+
+button[type="submit"]:disabled {
+  background: #aaac9d;
+  cursor: inherit;
+}
+
+@mixin gradient-striped($color: rgba(255, 255, 255, .02), $angle: 45deg) {
+  background-image: -webkit-linear-gradient($angle, $color 25%, transparent 25%, transparent 50%, $color 50%, $color 75%, transparent 75%, transparent);
+  background-image: -o-linear-gradient($angle, $color 25%, transparent 25%, transparent 50%, $color 50%, $color 75%, transparent 75%, transparent);
+  background-image: linear-gradient($angle, $color 25%, transparent 25%, transparent 50%, $color 50%, $color 75%, transparent 75%, transparent);
+}
+
+@-webkit-keyframes progress-bar-stripes {
+  from {
+    background-position: 40px 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+// Spec and IE10+
+@keyframes progress-bar-stripes {
+  from {
+    background-position: 40px 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@mixin animation($animation) {
+  -webkit-animation: $animation;
+  -o-animation: $animation;
+  animation: $animation;
+}
+
+.card.current {
+  @include animation(progress-bar-stripes 2s linear infinite);
+  @include gradient-striped;
+  background-size: 40px 40px;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 8rem 0;
+  }
+
+  .card-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+#overlay {
+  box-sizing: border-box;
+  position: absolute;
+  display: flex;
+  // margin: 2em;
+  // width: 100%;
+  // height: 100%;
+  top: 0.5em;
+  left: 0.5em;
+  right: 0.5em;
+  bottom: 0.5em;
+  background-color: rgba(0, 0, 0, 0.97);
+  z-index: 2;
+  // cursor: pointer;
+}
+
+.history-panel {
+  background-color: #aaac9d;
+  color: white;
+  width: 10em;
+  height: 100%;
+  padding: 0.5em;
+}
+
+
+.user-info {
+  display: flex;
+  // background-color: aqua;
+  align-items: center;
+  border-bottom: 0.2em solid #394da1;
+  height: 15%;
+}
+
+.user-image {
+  width: 5em;
+  /* Adjust as needed */
+  height: 5em;
+  /* Adjust as needed */
+  margin-right: 1em;
+}
+
+.welcome-text {
+  text-align: right;
+  padding-right: 1em;
+  flex-grow: 1;
+}
+
+.username {
+  margin: 0;
+}
+
+.space-btwin-align-center {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.1em 0.5em;
+}
+
+.startup-info {
+  display: flex;
+  justify-content: space-between;
+}
+
+.accepted {
+  color: green;
+}
+
+.rejected {
+  text-decoration: line-through;
+  color: red;
+}
+
+.history-panel {
+  background-color: #010c26b0;
+  /* Light gray background */
+  border-radius: 10px;
+  /* Rounded corners */
+  margin: 0.5em;
+  /* Space around the content */
+  /* Space above and below the panel */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  /* Slight shadow for depth */
+}
+
+.day {
+  font-size: 1.5em;
+  margin: 0.5em;
+}
+
+.day-label {
+  background-color: #cded0990;
+  font-weight: bold;
+  border-radius: 0.1em;
+}

@@ -1,0 +1,345 @@
+<div *ngIf="current_state != '1'" style="
+    height: 100vh;
+    width: 100%;
+    background-size: 100% 100%;
+    background-image: url('assets/bgbgbg.png');
+    background-repeat: no-repeat;
+    background-size: content;
+    /* background: url('assets/bgbgbg.png') center center cover no-repeat fixed; */
+  ">
+  <div style="
+      position: absolute;
+      top: 50vh;
+      width: 100vw;
+      scroll-snap-align: center;
+    "></div>
+</div>
+
+<section *ngIf="current_state == '1'" style="background-color: black; height: 100vh">
+  <div style="
+      position: absolute;
+      top: 5vh;
+      width: 100vw;
+      text-align: -webkit-center;
+    ">
+    <div style="
+        height: 90vh;
+        width: 90vw;
+        background: rgba(30, 36, 49, 0.45);
+        box-shadow: 0px 60px 60px 0px rgba(31, 38, 135, 0.37);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      ">
+      <div class="body-wrapper">
+        <div class="body-page">
+          <div>
+            <p>Loader {{ this.LOADING_TYPE }}</p>
+            <h2 style="font-size: 10; color: cornflowerblue">
+              {{ this.startup_current.name }}
+            </h2>
+            <div class="loading" *ngIf="LOADING_TYPE === 0">
+              <!-- <h1>Waiting for all investors to join <span>TOTAL BID AMOUNT: <span>{{this.total_bid_amount}}</span></span></h1> -->
+              <h2 style="font-size: 10; color: green">Current Bid Amount:</h2>
+              <div style="
+                  font-size: 10px;
+                  color: skyblue;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  margin-top: -0.6em;
+                  font-size: 50px;
+                ">
+                <span>INR</span>
+                <div style="font-size: 3em; margin: -0.2em 0px 0 10px">
+                  <span [countUp]="amount" [duration]="1000"></span><sub
+                    style="font-size: 0.3em; margin-left: -0.2em">/{{ this.FUNDING_REQUIREMENT }}</sub>
+                </div>
+                <span>Lakhs</span>
+              </div>
+              <div class="progress progress-vertical" style="width: 80%">
+                <div class="progress-bar progress-bar-striped progress-bar-animated progress-bar-vertical"
+                  [class.bg-warning]="this.amount < 10" [class.bg-success]="this.amount >= this.FUNDING_REQUIREMENT"
+                  role="progressbar" [ngStyle]="{
+                    width: (progress_amount * 100) / FUNDING_REQUIREMENT + '%'
+                  }" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <!--
+              <<div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div> -->
+            </div>
+            <div class="loading" *ngIf="LOADING_TYPE === 1">
+              <!-- <h1>Waiting for all investors to join <span>TOTAL BID AMOUNT: <span>{{this.total_bid_amount}}</span></span></h1> -->
+              <h2 style="font-size: 10; color: green">Current Bid Amount:</h2>
+              <div style="
+                  font-size: 10px;
+                  color: skyblue;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  margin-top: -0.3em;
+                  margin-bottom: -0.5em;
+                  font-size: 50px;
+                ">
+                <span>INR</span>
+                <div style="font-size: 3em; margin: -0.2em 10px 0 10px">
+                  <span [countUp]="amount" [duration]="1000"></span>
+                </div>
+                <span>Lakhs</span>
+              </div>
+              <h2 style="font-size: 10; color: green">
+                Target: <span style="font-weight: 700">24 Lakhs</span>
+              </h2>
+              <div class="progress" style="width: 80%">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                  [class.bg-warning]="this.amount < 10" [class.bg-success]="this.amount >= this.FUNDING_REQUIREMENT"
+                  role="progressbar" [ngStyle]="{
+                    width: (progress_amount * 100) / FUNDING_REQUIREMENT + '%'
+                  }" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <!--
+              <<div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div> -->
+            </div>
+            <div class="loading" *ngIf="LOADING_TYPE === 2">
+              <!-- <h1>Waiting for all investors to join <span>TOTAL BID AMOUNT: <span>{{this.total_bid_amount}}</span></span></h1> -->
+              <h2 style="font-size: 10; color: green">Current Bid Amount:</h2>
+              <div style="
+                  font-size: 10px;
+                  color: skyblue;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  margin-top: -0.3em;
+                  margin-bottom: -0.5em;
+                  font-size: 50px;
+                ">
+                <span>INR</span>
+                <div style="font-size: 3em; margin: -0.2em 10px 0 15px">
+                  <span [countUp]="amount" [duration]="1000"></span>
+                </div>
+                <span>Lakhs</span>
+              </div>
+              <div class="progress" style="width: 80%">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                  [class.bg-warning]="this.amount < 12" [class.bg-success]="this.amount >= this.FUNDING_REQUIREMENT"
+                  role="progressbar" [ngStyle]="{
+                    width: (progress_amount * 100) / FUNDING_REQUIREMENT + '%'
+                  }" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <div class="progress-labels" style="
+                  display: flex;
+                  justify-content: space-between;
+                  color: white;
+                  width: 80.5%;
+                ">
+                <div class="progress-label" style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    color: white;
+                  ">
+                  <span>0</span>
+                </div>
+                <div class="progress-label" style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    color: white;
+                  ">
+                  <span>12</span>
+                </div>
+                <div class="progress-label" style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    color: white;
+                  ">
+                  <span>24</span>
+                </div>
+              </div>
+              <!--
+              <<div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div> -->
+            </div>
+            <div class="loading" *ngIf="LOADING_TYPE === 3">
+              <!-- <h1>Waiting for all investors to join <span>TOTAL BID AMOUNT: <span>{{this.total_bid_amount}}</span></span></h1> -->
+              <h2 style="font-size: 10; color: green">Current Bid Amount:</h2>
+              <div style="
+                  font-size: 10px;
+                  color: skyblue;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  margin-top: -0.3em;
+                  margin-bottom: -0.5em;
+                  font-size: 50px;
+                ">
+                <span>INR</span>
+                <div style="font-size: 3em; margin: -0.2em 10px 0 15px">
+                  <span [countUp]="amount" [duration]="1000"></span>
+                </div>
+                <span>{{
+                  this.amount >= 100
+                  ? this.amount == 100
+                  ? "Crore"
+                  : "Crores"
+                  : "Lakhs"
+                  }}</span>
+              </div>
+              <div class="progress" style="width: 80%">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                  [class.bg-warning]="this.amount < 12" [class.bg-success]="this.amount >= this.FUNDING_REQUIREMENT"
+                  role="progressbar" [ngStyle]="{
+                    width: progressWidth() + '%'
+                  }" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <div class="progress-labels" style="
+                  display: flex;
+                  justify-content: space-between;
+                  color: white;
+                  width: 80%;
+                  padding-bottom: 20px;
+                  position: relative;
+                  text-align: center;
+                ">
+                <div class="progress-label" style="position: absolute; left: 0%">
+                  0
+                </div>
+                <div class="progress-label" style="position: absolute; left: 38.5%">
+                  12
+                </div>
+                <div class="progress-label" style="position: absolute; left: 78.5%">
+                  24
+                </div>
+                <div class="progress-label" style="position: absolute; left: 88.5%">
+                  100
+                </div>
+                <div class="progress-label" style="position: absolute; right: 0%">
+                  312
+                </div>
+              </div>
+              <!--
+              <<div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div> -->
+            </div>
+            <div class="content">
+              <div class="investors-container">
+                <div class="investor col-12" *ngFor="let i of investors">
+                  <div class="card" [class.joined]="joined_investors.includes(i.id)" style="margin: 0vh">
+                    <img src="{{ getImage(i.image) }}" alt="user profile" />
+
+                    <h1>
+                      {{ i.name }}
+                    </h1>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- <section *ngIf="current_state == '57'">
+  <div
+    style="
+      background-image: url('assets/Slide 16_9 - 3 (2).png');
+      height: 100vh;
+    "
+  >
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-4" style="text-align: center; margin-top: 20vh">
+          <img
+            style="height: 200px; width: auto"
+            src="{{ this.startup_current['image'] }}"
+          />
+          <p style="font-size: 2rem; color: white">
+            Startup Name: {{ this.startup_current["name"] }}
+          </p>
+          <img style="height: 200px; width: auto" src="assets/ttmm 1.png" />
+        </div>
+        <div class="col-8">
+          <div
+            style="
+              height: 90vh;
+              width: 90vw;
+              background: rgba(30, 36, 49, 0.45);
+              box-shadow: 0px 60px 60px 0px rgba(31, 38, 135, 0.37);
+              backdrop-filter: blur(6px);
+              -webkit-backdrop-filter: blur(6px);
+              border-radius: 10px;
+              border: 1px solid rgba(255, 255, 255, 0.18);
+            "
+          >
+            <div class="body-wrapper">
+              <div class="body-page">
+                <div>
+                  <div class="loading">
+                    <h1
+                      style="font-weight: 800"
+                      [ngStyle]="{ color: is_funded ? 'green' : 'red' }"
+                    >
+                      {{
+                        this.is_funded
+                          ? "CONGRATULATIONS"
+                          : "BETTER LUCK NEXT TIME"
+                      }}
+                    </h1>
+
+                    <h1
+                      style="font-weight: 800"
+                      [ngStyle]="{ color: is_funded ? 'green' : 'red' }"
+                    >
+                      TOTAL BID AMOUNT: <span>INR {{ this.amount }} Lakhs</span>
+                    </h1>
+                  </div>
+                  <div class="content">
+                    <div class="row">
+                      <div class="col-3" *ngFor="let i of present_investors">
+                        <div class="card" style="margin: 2vh">
+                          <img
+                            src="/assets/investor_fallback.png"
+                            alt="user profile"
+                          />
+                          <h1>
+                            {{ i.investor_name.name }}
+                          </h1>
+                          <h1>BID: {{ i.funding }} Lakhs</h1>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> -->
