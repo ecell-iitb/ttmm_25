@@ -27,7 +27,6 @@
   padding: 0.5em;
 }
 
-
 .card {
   color: #7f7496;
   background-color: #6f6f6f36;
@@ -149,16 +148,17 @@
   width: 25em;
   color: white;
   background-color: #6f6f6f36;
-  -webkit-transition: .2s;
+  -webkit-transition: 0.2s;
   border-radius: 50px;
   margin-top: 20px;
+  border: 1px solid white;
 }
 
 .card input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 0;
   background: #cded09;
@@ -166,8 +166,8 @@
 }
 
 .card input[type="range"]::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 0;
   background: #cded09;
@@ -191,10 +191,37 @@ button[type="submit"]:disabled {
   cursor: inherit;
 }
 
-@mixin gradient-striped($color: rgba(255, 255, 255, .02), $angle: 45deg) {
-  background-image: -webkit-linear-gradient($angle, $color 25%, transparent 25%, transparent 50%, $color 50%, $color 75%, transparent 75%, transparent);
-  background-image: -o-linear-gradient($angle, $color 25%, transparent 25%, transparent 50%, $color 50%, $color 75%, transparent 75%, transparent);
-  background-image: linear-gradient($angle, $color 25%, transparent 25%, transparent 50%, $color 50%, $color 75%, transparent 75%, transparent);
+@mixin gradient-striped($color: rgba(255, 255, 255, 0.02), $angle: 45deg) {
+  background-image: -webkit-linear-gradient(
+    $angle,
+    $color 25%,
+    transparent 25%,
+    transparent 50%,
+    $color 50%,
+    $color 75%,
+    transparent 75%,
+    transparent
+  );
+  background-image: -o-linear-gradient(
+    $angle,
+    $color 25%,
+    transparent 25%,
+    transparent 50%,
+    $color 50%,
+    $color 75%,
+    transparent 75%,
+    transparent
+  );
+  background-image: linear-gradient(
+    $angle,
+    $color 25%,
+    transparent 25%,
+    transparent 50%,
+    $color 50%,
+    $color 75%,
+    transparent 75%,
+    transparent
+  );
 }
 
 @-webkit-keyframes progress-bar-stripes {
@@ -240,7 +267,6 @@ button[type="submit"]:disabled {
   }
 }
 
-
 #overlay {
   box-sizing: border-box;
   position: absolute;
@@ -264,7 +290,6 @@ button[type="submit"]:disabled {
   height: 100%;
   padding: 0.5em;
 }
-
 
 .user-info {
   display: flex;

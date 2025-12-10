@@ -26,7 +26,7 @@ export class InvestorloginComponent {
   submit() {
     if (this.firstFormGroup.valid) {
       var body: any = new FormData();
-      body.append('username', this.firstFormGroup.value.username);
+      body.append('email', this.firstFormGroup.value.username);
       body.append('password', this.firstFormGroup.value.password);
 
       console.log(this.firstFormGroup.value.username);

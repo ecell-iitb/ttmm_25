@@ -1,4 +1,4 @@
-const URL = 'ttmm.ecell.in/ttmm';
+const URL = 'apiserver.ecell.in/ttmm';
 
 export const environment = {
   production: true,
@@ -6,4 +6,5 @@ export const environment = {
   API2_URL: 'https://' + URL,
   MEDIA_URL: 'https://' + URL,
   WS_URL: 'ws://' + URL + '/ws',
+  AMOUNT: 35,
 };

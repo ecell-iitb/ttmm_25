@@ -42,7 +42,8 @@ import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
   imports: [CommonModule, ReactiveFormsModule],
 })
 export class InvestorscreenComponent implements OnInit, OnDestroy {
-  readonly TTMM_REQUIRED_AMOUNT = 24;
+  readonly INVESTOR_MAX_BID = environment.AMOUNT;
+  readonly TTMM_REQUIRED_AMOUNT = environment.AMOUNT;
   investor_profile: any;
   token!: string | null;
 
@@ -264,9 +265,9 @@ export class InvestorscreenComponent implements OnInit, OnDestroy {
 
   getImage(path: any) {
     if (path) {
-      return `${environment.MEDIA_URL}${path}`;
+      return `${path}`;
     }
-    return '/assets/investor_fallback.png';
+    return 'investor_fallback.png';
   }
 
   submit() {

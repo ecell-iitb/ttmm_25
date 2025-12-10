@@ -27,9 +27,17 @@ interface InvestorFundingLog {
 })
 export class PublicDisplayComponent implements OnInit {
   constructor(private http: HttpClient, private router: Router) {}
-  readonly FUNDING_REQUIREMENT = 24;
+  readonly INVESTOR_MAX_BID = environment.AMOUNT;
+  readonly FUNDING_REQUIREMENT = environment.AMOUNT;
   readonly LOW_END = 100;
-  readonly HIGH_END = 312;
+  // readonly HIGH_END = 312;
+
+  get HIGH_END() {
+    if (this.investors?.length) {
+      return Math.max(this.investors.length * this.INVESTOR_MAX_BID, 150);
+    }
+    return 150;
+  }
 
   funded_true = false;
   current_state: string = '1';
@@ -199,14 +207,6 @@ export class PublicDisplayComponent implements OnInit {
       });
   }
 
-  changeval() {
-    this._amount.next(24);
-    return;
-    this._amount.next(
-      Math.floor(Math.random() * (this.LOADING_TYPE === 3 ? 100 : 29))
-    );
-  }
-
   current_startup() {
     this.http
       .get<any>(`${environment.API2_URL}/funding_fetch`)
@@ -243,9 +243,9 @@ export class PublicDisplayComponent implements OnInit {
 
   getImage(path: any) {
     if (path) {
-      return `${environment.MEDIA_URL}${path}`;
+      return `${path}`;
     }
-    return '/assets/investor_fallback.png';
+    return 'investor_fallback.png';
   }
 
   investor_join() {
