@@ -1,4 +1,4 @@
-const URL = 'apiserver.ecell.in/ttmm';
+const URL = 'apiserver.ecell.in/ttmm25';
 
 export const environment = {
   production: true,
