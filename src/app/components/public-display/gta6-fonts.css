@@ -1,0 +1,117 @@
+/* Thunder LC Font Family - Complete Setup */
+
+/* GTA6 Font Family */
+@font-face {
+  font-family: 'GTA6-Heading';
+  src: url('/fonts/gta6_heading.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'GTA6-Bold';
+  src: url('/fonts/gta6_bold.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'GTA6-Medium';
+  src: url('/fonts/gta6_med.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'GTA6-Thin';
+  src: url('/fonts/gta6_thin.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Thunder Thin LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-ThinLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-ThinLC.otf') format('opentype');
+    font-weight: 100;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder ExtraLight LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-ExtraLightLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-ExtraLightLC.otf') format('opentype');
+    font-weight: 200;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder Light LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-LightLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-LightLC.otf') format('opentype');
+    font-weight: 300;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder Regular LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-LC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-LC.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder Medium LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-MediumLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-MediumLC.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder SemiBold LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-SemiBoldLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-SemiBoldLC.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder Bold LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-BoldLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-BoldLC.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder ExtraBold LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-ExtraBoldLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-ExtraBoldLC.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}
+
+/* Thunder Black LC */
+@font-face {
+    font-family: 'Thunder';
+    src: url('/Web-PS/Thunder-BlackLC.woff2') format('woff2'),
+         url('/Web-PS/Thunder-BlackLC.otf') format('opentype');
+    font-weight: 900;
+    font-style: normal;
+    text-rendering: optimizeLegibility;
+}

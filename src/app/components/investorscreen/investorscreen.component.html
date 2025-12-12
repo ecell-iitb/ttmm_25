@@ -60,7 +60,7 @@ https://uidesigndaily.com/posts/sketch-user-cards-card-day-1044
             </div>
 
             <button type="submit" class="button login__submit"
-              [disabled]="current_bid === firstFormGroup.get('amount')!.value" (click)="submit()">
+              [disabled]="has_bid && current_bid === firstFormGroup.get('amount')!.value" (click)="submit()">
               <span class="button__text">{{
                 this.has_bid ? "Edit Bid" : "Make Bid"
                 }}</span>

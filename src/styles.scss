@@ -1,4 +1,34 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Import GTA6 Fonts */
+@import './app/components/public-display/gta6-fonts.css';
+
 :root {
   --lavendar: #d3d3ff;
+}
+
+/* Apply GTA6 fonts globally */
+* {
+  font-family: 'GTA6-Medium', 'Thunder', Arial, sans-serif;
+}
+
+body {
+  font-family: 'GTA6-Medium', 'Thunder', Arial, sans-serif;
+}
+
+/* Font weight classes for different GTA6 variants */
+.gta6-heading {
+  font-family: 'GTA6-Heading', 'Thunder', Arial, sans-serif;
+}
+
+.gta6-bold {
+  font-family: 'GTA6-Bold', 'Thunder', Arial, sans-serif;
+}
+
+.gta6-medium {
+  font-family: 'GTA6-Medium', 'Thunder', Arial, sans-serif;
+}
+
+.gta6-thin {
+  font-family: 'GTA6-Thin', 'Thunder', Arial, sans-serif;
 }

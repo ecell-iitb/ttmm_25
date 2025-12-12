@@ -20,7 +20,7 @@
             "outputPath": "dist/ttmm-portal",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "baseHref": "/4kultra_ttmm/",
+            "baseHref": "/hzmkv_ttmm/",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",

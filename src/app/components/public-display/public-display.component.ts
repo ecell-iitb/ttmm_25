@@ -21,7 +21,7 @@ interface InvestorFundingLog {
 @Component({
   selector: 'app-public-display',
   templateUrl: './public-display.component.html',
-  styleUrls: ['./public-display.component.scss'],
+  styleUrls: ['./public-display.component.css'],
   standalone: true,
   imports: [CommonModule, CountUpDirective],
 })
