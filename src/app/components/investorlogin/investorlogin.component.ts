@@ -9,7 +9,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-investorlogin',
   templateUrl: './investorlogin.component.html',
-  styleUrls: ['./investorlogin.component.scss'],
+  styleUrl: './investorlogin.component.css',
   imports: [ReactiveFormsModule],
   standalone: true,
 })

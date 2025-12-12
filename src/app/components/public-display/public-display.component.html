@@ -47,17 +47,17 @@
           <div class="label" style="left: 88.5%">100</div>
           <div class="label" style="right: 0%">{{HIGH_END}}</div>
         </div>
-        <div class="investors-section">
-          <h3 class="section-title">Investors</h3>
-          <div class="investors-grid">
-            <div class="investor-card" *ngFor="let i of investors" [class.investor-joined]="joined_investors.includes(i.id)">
-              <div class="investor-avatar">
-                <img src="{{ getImage(i.image) }}" alt="{{ i.name }}" />
-              </div>
-              <div class="investor-name">{{ i.name }}</div>
-            </div>
-          </div>
+      </div>
+    </div>
+  </div>
+  <div class="investors-section">
+    <h3 class="section-title">Investors</h3>
+    <div class="investors-grid">
+      <div class="investor-card" *ngFor="let i of investors" [class.investor-joined]="joined_investors.includes(i.id)">
+        <div class="investor-avatar">
+          <img src="{{ getImage(i.image) }}" alt="{{ i.name }}" />
         </div>
+        <div class="investor-name">{{ i.name }}</div>
       </div>
     </div>
   </div>

@@ -16,29 +16,11 @@
   -webkit-background-clip: text;
 }
 
-.background {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('https://4cqs2zpl07.ucarecd.net/73b12e34-9154-4e4e-a2d9-208106176178/-/preview/1919x1260/');
-  background-position: center;
-  background-size: cover;
-  backdrop-filter: blur(12px) brightness(0.6);
-  background-repeat: no-repeat;
-  z-index: -2;
-}
+
 
 :host {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('https://4cqs2zpl07.ucarecd.net/73b12e34-9154-4e4e-a2d9-208106176178/-/preview/1919x1260/');
-  background-position: center;
-  background-size: cover;
-  backdrop-filter: blur(12px) brightness(0.6);
-  background-repeat: no-repeat;  color: #ffffff;
   overflow: hidden;
 }
 
@@ -83,23 +65,30 @@
 .main-container {
   height: 100vh;
   width: 100vw;
-  background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%);
+  background-image: url('https://4cqs2zpl07.ucarecd.net/73b12e34-9154-4e4e-a2d9-208106176178/-/preview/1919x1260/');
+  background-position: center;
+  background-size: cover;
+  backdrop-filter: blur(12px) brightness(0.6);
+  background-repeat: no-repeat;  
   display: flex;
+  flex-direction: column;
+
   align-items: center;
   justify-content: center;
   padding: 2rem;
   box-sizing: border-box;
 }
 
+
 .glass-panel {
   width: 95vw;
   max-width: 1400px;
-  height: 90vh;
-  background: rgba(30, 30, 30, 0.95);
+  /* height: 90vh; */
+  background: rgba(30, 30, 30, 0.05);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 24px;
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.1);
   box-shadow: 
     0 25px 50px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -152,9 +141,10 @@
 /* Bid Amount Display */
 .bid-amount {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   margin: 0.5rem 0;
+  margin-top: -2rem;
   gap: 0.8rem;
 }
 
@@ -171,11 +161,10 @@
   font-size: clamp(3rem, 8vw, 6rem);
   /* // line-height: 0.85; */
   text-align: center;
-  background: linear-gradient(160deg, #FFE100 3.48%, #F9F9F4 61.9%);
+  background: linear-gradient(to right, #FFC700, #FFEA85, #FFC700);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0px 0px 50px rgba(255, 246, 0, 0.4);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -193,7 +182,7 @@
 /* Progress Bar */
 .progress-container {
   width: 85%;
-  margin: 1rem 0 0.5rem 0;
+  margin: 0 0 0.5rem 0;
 }
 
 .progress-bar {
@@ -260,13 +249,14 @@
 .progress-labels .label {
   position: absolute;
   color: #b0b0b0;
-  font-size: 0.9rem;
+  font-size: 1.2rem;
   font-weight: 500;
   transform: translateX(-50%);
 }
 
 /* Investors Section */
 .investors-section {
+  margin-top: 1rem;
   flex: 1;
   width: 100%;
   display: flex;
@@ -276,8 +266,9 @@
 }
 
 .section-title {
-  font-size: 1rem;
-  color: #d4af37;
+  font-family: GTA6-Heading, sans-serif;
+  font-size: 3rem;
+  color: #FFE100;
   font-weight: 600;
   margin-bottom: 0.8rem;
   text-transform: uppercase;
@@ -332,7 +323,6 @@
   border-color: #d4af37;
   background: rgba(212, 175, 55, 0.15);
   transform: scale(1.02);
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
 }
 
 .investor-avatar {
@@ -358,7 +348,7 @@
 
 
 .investor-name {
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 600;
   color: #ffffff;
   margin: 0;
