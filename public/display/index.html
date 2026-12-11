@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live | The Ten Minute Million | E-Summit '26</title>
+<link rel="icon" type="image/png" href="../favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* TTMM main screen, styled as a live broadcast money board. Sized for the 2560x1024 venue screen:
+     rem follows whichever of width or height is tighter. Plain HTML + JS, no build. */
+  :root {
+    --ink: #0B0907;          /* warm black */
+    --ink-2: #15110D;
+    --paper: #F2E8D9;        /* TTMM logo cream */
+    --paper-2: #B9AD9C;
+    --paper-3: #7D7366;
+    --rule: rgba(242,232,217,.16);
+    --orange: #FF7A1A;       /* E-Summit '26 orange: the only accent */
+    --brown: #8A5632;        /* TTMM logo brown */
+    --green: #5FD27E;
+    --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+    --label: 'Manrope', system-ui, sans-serif;   /* app font: labels, small figures, names */
+  }
+  html { font-size: clamp(11px, min(.83vw, 1.95vh), 24px); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--ink); color: var(--paper); font-family: var(--label); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+
+  /* Background: the original TTMM light-wave (was yellow), recoloured E-Summit orange; grain + vignette on top */
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(2,2,2,0) 50%, rgba(2,2,2,.6) 85%), url("sunrise-bg.jpg") center / cover no-repeat, #020202; }
+  .bg::before { content: ""; position: absolute; inset: 0; background: url("grain.png"); opacity: .1; mix-blend-mode: overlay; }
+  .bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 120% at 50% 40%, transparent 55%, rgba(0,0,0,.7)); }
+
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 1.4rem 2.8rem 1.2rem; }
+
+  /* ---------- Top strip ---------- */
+  .strip { display: flex; align-items: center; gap: 2rem; padding-bottom: .9rem; }
+  .strip .ttmm { height: 5.6rem; display: block; }
+  .strip .spacer { flex: 1; }
+  .strip .es { height: 4.6rem; display: block; }
+  .offline { font: 700 1rem/1 var(--label); letter-spacing: .12em; color: var(--orange); }
+
+  /* ---------- Live: startup name over the amount, centred ---------- */
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0; }
+  .stage > * { flex: none; }   /* never squash the name or the figure */
+  .stage .name { font-size: 6.4rem; width: 100%; }
+  .kicker { font: 700 1.15rem/1 var(--label); letter-spacing: .2em; color: var(--orange); margin-bottom: .8rem; }
+  .name { font: 900 12rem/.82 var(--display); text-transform: uppercase; letter-spacing: -.01em; margin: 0; color: var(--paper); white-space: nowrap; overflow: hidden; }
+  .sub { margin-top: 1.1rem; font: 600 1.25rem/1.3 var(--label); letter-spacing: .08em; color: var(--paper-2); }
+  .sub b { color: var(--paper); font-weight: 800; }
+
+  .figure { display: flex; align-items: flex-start; justify-content: center; gap: .6rem; margin-top: .8rem; }
+  .figure .rs { font: 800 5rem/1 var(--display); color: var(--paper-2); margin-top: 1.4rem; }
+  .figure .val { font: 900 10.5rem/.8 var(--display); font-variant-numeric: tabular-nums; color: var(--orange); letter-spacing: -.02em; transition: color .4s; }
+  .figure .unit { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 1.3rem/1 var(--label); letter-spacing: .3em; color: var(--paper-2); margin-top: 1.4rem; }
+  .done .figure .val { color: var(--green); }
+  .verdict { margin-top: .6rem; font: 700 1.3rem/1.2 var(--label); letter-spacing: .12em; color: var(--paper-2); }
+  .verdict b { color: var(--orange); font-weight: 800; }
+  .done .verdict b { color: var(--green); }
+
+  /* ---------- Ruler (progress) ---------- */
+  .ruler { position: relative; height: 5.1rem; margin: 1.2rem 0 0;   /* tall enough that the ASK label sits fully above the bar */ --max: 70; }
+  .ruler .ticks { position: absolute; left: 0; right: 0; bottom: 1.6rem; height: 1.6rem;
+    background:
+      repeating-linear-gradient(90deg, rgba(242,232,217,.55) 0 1px, transparent 1px calc(100% / var(--max) * 5)) bottom / 100% 100% no-repeat,
+      repeating-linear-gradient(90deg, rgba(242,232,217,.22) 0 1px, transparent 1px calc(100% / var(--max))) bottom / 100% 45% no-repeat;
+    border-bottom: 1px solid rgba(242,232,217,.55); }
+  .ruler .fill { position: absolute; left: 0; bottom: 1.6rem; height: 1.6rem; width: 0; background: var(--orange); transition: width .9s cubic-bezier(.22,1,.36,1), background .4s; }
+  .ruler.done .fill { background: var(--green); }
+  .ruler .flag { position: absolute; bottom: .6rem; top: 0; width: 0; border-left: 3px solid var(--paper); transition: left .9s cubic-bezier(.22,1,.36,1); }
+  .ruler .flag span { position: absolute; top: 0; left: 0; padding: .25rem .6rem; background: var(--paper); color: var(--ink); font: 800 1rem/1 var(--label); letter-spacing: .12em; white-space: nowrap; }
+  .ruler .nums { position: absolute; left: 0; right: 0; bottom: 0; height: 1.3rem; font: 600 .95rem/1 var(--label); color: var(--paper-3); }
+  .ruler .nums span { position: absolute; transform: translateX(-50%); }
+  .ruler .nums span:first-child { transform: none; } .ruler .nums span:last-child { transform: translateX(-100%); }
+
+  /* ---------- Investor panel ---------- */
+  .panel-h { display: flex; justify-content: space-between; align-items: baseline; margin: 1.6rem 0 .7rem; }
+  .panel-h span { font: 900 2.4rem/1 var(--display); letter-spacing: .06em; color: var(--paper); }
+  .panel-h b { font: 800 2.4rem/1 var(--display); letter-spacing: .02em; color: var(--paper); }
+  .panel-h b em { font-style: normal; color: var(--orange); }
+  /* two rows: photo beside the name */
+  .panel { display: grid; grid-template-columns: repeat(var(--cols, 9), minmax(0, 1fr)); gap: .6rem .9rem; }
+  .tile { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+  .tile .ph { position: relative; flex: none; width: 6.3rem; aspect-ratio: 1 / 1; background: var(--ink-2); overflow: hidden; }
+  .tile .ph img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05) brightness(.55); transition: filter .6s; }
+  .tile .ph .ini { position: absolute; inset: 0; display: grid; place-items: center; font: 800 2rem/1 var(--display); color: var(--paper-3); }
+  .tile .nm { max-width: 100%; font: 700 1.15rem/1.2 var(--label); color: var(--paper-3); white-space: nowrap; overflow: hidden; transition: color .4s; }
+  .tile.in .ph img { filter: none; }
+  .tile.in .nm { color: var(--paper); }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 var(--orange); } 100% { box-shadow: 0 0 0 1.2rem rgba(255,122,26,0); } }
+  .tile.pop .ph { animation: flash .9s ease-out; }
+
+  /* ---------- Between pitches: just the TTMM logo ---------- */
+  .bill { flex: 1; display: grid; place-items: center; }
+  .bill img { height: 30rem; max-height: 100%; display: block; }
+  #idle .strip .ttmm { visibility: hidden; }   /* the big logo is the screen */
+
+  /* ---------- Result: the stamp ---------- */
+  .verdict-screen { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4rem; }
+  .verdict-screen .name { font-size: 14rem; }
+  .verdict-screen .sub { font-size: 1.5rem; }
+  .stamp { justify-self: end; transform: rotate(-6deg); padding: 1.4rem 2.6rem 1.6rem; border: .7rem solid currentColor; color: var(--green); text-align: center;
+    animation: stamp .5s cubic-bezier(.2,1.4,.4,1) both; }
+  .stamp.no { color: var(--paper-2); }
+  .stamp .w { font: 900 13rem/.85 var(--display); text-transform: uppercase; letter-spacing: .02em; display: block; }
+  .stamp .a { font: 800 2rem/1 var(--label); letter-spacing: .14em; display: block; margin-top: .8rem; }
+  @keyframes stamp { from { transform: rotate(-6deg) scale(1.6); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<template id="strip-t">
+  <header class="strip">
+    <img class="ttmm" src="ttmm-logo-lg.png" alt="The Ten Minute Million">
+    <span class="spacer"></span>
+    <span class="offline" data-offline hidden>RECONNECTING…</span>
+    <img class="es" src="../esummit26-logo.svg" alt="IIT Bombay's E-Summit '26">
+  </header>
+</template>
+
+<!-- Between pitches -->
+<main class="screen" id="idle">
+  <div data-strip></div>
+  <section class="bill"><img src="ttmm-logo-lg.png" alt="The Ten Minute Million"></section>
+</main>
+
+<!-- Live bidding -->
+<main class="screen" id="live" hidden>
+  <div data-strip></div>
+  <section class="stage" id="stage">
+    <h1 class="name" id="s-name"></h1>
+    <div class="figure"><span class="rs">₹</span><span class="val" id="amt">0</span><span class="unit" id="unit">LAKH</span></div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+  <section class="ruler" id="ruler" aria-hidden="true">
+    <div class="ticks"></div>
+    <div class="fill" id="fill"></div>
+    <div class="flag" id="flag"><span id="flag-l"></span></div>
+    <div class="nums" id="nums"></div>
+  </section>
+  <section>
+    <div class="panel-h"><span>THE PANEL</span><b id="inv-count"></b></div>
+    <div class="panel" id="panel"></div>
+  </section>
+</main>
+
+<!-- After bidding closes -->
+<main class="screen" id="result" hidden>
+  <div data-strip></div>
+  <section class="verdict-screen">
+    <div>
+      <div class="kicker" id="r-k">BIDDING CLOSED</div>
+      <h1 class="name" id="r-name"></h1>
+      <div class="sub" id="r-sub"></div>
+    </div>
+    <div class="stamp" id="stamp"><span class="w" id="stamp-w"></span><span class="a" id="stamp-a"></span></div>
+  </section>
+</main>
+
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+const DEFAULT_TARGET = 35;   // used when the backend sends no required_amount (the ttmm25 API)
+const qs = new URLSearchParams(location.search);
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const API = (qs.get('api') || (LOCAL ? location.origin + '/ttmm25' : 'https://apiserver.ecell.in/ttmm2026')).replace(/\/$/, '');
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const initials = (n) => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+const mediaUrl = (p) => !p ? null : /^https?:/.test(p) ? p : new URL(API).origin + (p.startsWith('/') ? '' : '/') + p;
+const money = (n) => n >= 100 ? `₹${+(n / 100).toFixed(2)} CR` : `₹${n} L`;
+document.querySelectorAll('[data-strip]').forEach((d) => d.replaceWith($('strip-t').content.cloneNode(true)));
+const all = (sel) => document.querySelectorAll(sel);
+
+async function get(path) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+  try { const r = await fetch(`${API}/${path}`, { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+
+// ---------- State ----------
+const S = { pc: null, startups: new Map(), investors: [], joined: new Set(), popQueue: new Set(), shown: 0, celebrated: new Set(), lastBelow: new Map() };
+const targetOf = (s) => (S.pc && S.pc.required_amount != null && s && s.id === S.pc.current_startup ? S.pc.required_amount
+  : s && s.required_amount != null ? s.required_amount : DEFAULT_TARGET);
+
+async function loadStartups() { const l = await get('startup_fetch'); S.startups = new Map(l.map((s) => [s.id, s])); }
+async function loadInvestors() { const l = await get('investor_fetch'); S.investors = Array.isArray(l) ? l : []; buildPanel(); }
+
+let ticking = false;
+async function tick() {
+  if (ticking) return; ticking = true;
+  try {
+    const pc = await get('portal_control');
+    if (qs.has('scene')) pc.current_scene = Number(qs.get('scene'));   // rehearsal: ?scene=0|1|2 previews a screen
+    all('[data-offline]').forEach((e) => (e.hidden = true));
+    const changed = !S.pc || S.pc.current_startup !== pc.current_startup || S.pc.current_scene !== pc.current_scene;
+    S.pc = pc;
+    if (pc.current_startup != null && !S.startups.has(pc.current_startup)) await loadStartups();
+    if (pc.current_scene == 1 || pc.current_scene == 2) {
+      const f = await get('get_startup_investors').catch(() => null);
+      const now = f && Array.isArray(f.investors) ? new Set(f.investors) : (changed ? new Set() : S.joined);   // one failed poll keeps the last panel
+      if (!changed) for (const id of now) if (!S.joined.has(id)) S.popQueue.add(id);
+      S.joined = now;
+      if (changed) S.shown = 0;
+    }
+    render(changed);
+  } catch { all('[data-offline]').forEach((e) => (e.hidden = false)); }
+  finally { ticking = false; }
+}
+
+// ---------- Render ----------
+function fitName(node, name) {   // largest size (up to the CSS one) that fits the column on one line
+  node.textContent = name; node.style.fontSize = '';
+  let px = parseFloat(getComputedStyle(node).fontSize);
+  while (node.scrollWidth > node.clientWidth && px > 40) node.style.fontSize = (px *= .94) + 'px';
+}
+
+function render(changed) {
+  const pc = S.pc, s = S.startups.get(pc.current_startup);
+  const scene = s ? Number(pc.current_scene) : 0;
+  $('idle').hidden = scene !== 0; $('live').hidden = scene !== 1; $('result').hidden = scene !== 2;
+  if (scene === 0) return;   // between pitches: static logo screen
+  const total = Number(pc.total_bid) || 0, target = targetOf(s), won = total >= target;
+  if (scene === 1) {
+    if (changed) fitName($('s-name'), s.name);
+    countTo(total);
+    $('unit').textContent = total >= 100 ? 'CRORE' : 'LAKH';
+    $('stage').classList.toggle('done', won); $('ruler').classList.toggle('done', won);
+    $('verdict').replaceChildren(...(won
+      ? [el('b', null, `+${money(total - target)}`), ' OVER THE ASK']
+      : [el('b', null, money(target - total)), ' TO GO']));   // the ask itself is the flag on the ruler
+    drawRuler(total, target);
+    paintPanel();
+    if (won && S.lastBelow.get(s.id)) celebrate(s.id);   // only the moment it crosses, not on a reload past it
+    S.lastBelow.set(s.id, !won);
+  } else {
+    if (changed) fitName($('r-name'), s.name);
+    $('r-sub').replaceChildren(el('b', null, `${S.joined.size} OF ${S.investors.length}`), ' INVESTORS BID  ·  ASK ', el('b', null, money(target)));
+    const st = $('stamp');
+    if (changed) { st.style.animation = 'none'; void st.offsetWidth; st.style.animation = ''; }
+    st.classList.toggle('no', !won);
+    $('stamp-w').textContent = won ? 'DEAL' : 'NO DEAL';
+    $('stamp-a').textContent = money(total);
+    if (won && changed) celebrate(s.id);
+  }
+}
+
+function drawRuler(total, target) {
+  const max = Math.max(10, Math.ceil(Math.max(target * 1.6, total * 1.08) / 10) * 10);
+  $('ruler').style.setProperty('--max', max);
+  $('fill').style.width = Math.min(100, total / max * 100) + '%';
+  $('flag').style.left = (target / max * 100) + '%';
+  $('flag-l').textContent = `ASK ${money(target)}`;
+  const nums = $('nums');
+  if (nums.dataset.max != max) {
+    nums.dataset.max = max; nums.replaceChildren();
+    const step = max <= 50 ? 5 : max <= 120 ? 10 : 25;
+    for (let v = 0; v <= max; v += step) { const n = el('span', null, String(v)); n.style.left = (v / max * 100) + '%'; nums.append(n); }
+    if (max % step) { const n = el('span', null, String(max)); n.style.left = '100%'; nums.append(n); }
+  }
+}
+
+function buildPanel() {
+  const p = $('panel'); p.replaceChildren();
+  p.style.setProperty('--cols', Math.max(1, Math.ceil(S.investors.length / 2)));   // always two rows
+  for (const i of S.investors) {
+    const t = el('div', 'tile'); t.dataset.id = i.id;
+    const ph = el('div', 'ph'), url = mediaUrl(i.image);
+    if (url) { const img = new Image(); img.alt = ''; img.src = url; img.onerror = () => img.replaceWith(el('span', 'ini', initials(i.name))); ph.append(img); }
+    else ph.append(el('span', 'ini', initials(i.name)));
+    t.append(ph, el('span', 'nm', i.name)); p.append(t);
+  }
+  paintPanel();
+}
+function paintPanel() {
+  for (const t of $('panel').children) {
+    const id = Number(t.dataset.id);
+    t.classList.toggle('in', S.joined.has(id));
+    if (S.popQueue.has(id)) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+  }
+  S.popQueue.clear();
+  for (const nm of $('panel').querySelectorAll('.nm:not([data-fit])')) {   // shrink only names whose longest word overflows
+    if (!nm.clientWidth) break;   // screen hidden: try again next paint
+    let px = parseFloat(getComputedStyle(nm).fontSize);
+    while (nm.scrollWidth > nm.clientWidth && px > 12) nm.style.fontSize = (px *= .94) + 'px';
+    nm.dataset.fit = 1;
+  }
+  const n = S.investors.filter((i) => S.joined.has(i.id)).length;
+  $('inv-count').replaceChildren(el('em', null, String(n)), ` / ${S.investors.length} IN`);
+}
+
+// Count-up for the big figure (one rAF loop only while it moves)
+let raf = 0;
+const showAmt = (v) => { $('amt').textContent = v >= 100 ? +(v / 100).toFixed(2) : v; };
+function countTo(target) {
+  const from = S.shown; if (from === target) return showAmt(target);
+  cancelAnimationFrame(raf);
+  const t0 = performance.now(), dur = 900;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    showAmt(Math.round(from + (target - from) * e));
+    if (k < 1) raf = requestAnimationFrame(step); else S.shown = target;
+  };
+  raf = requestAnimationFrame(step);
+}
+
+// ---------- Confetti: one burst per startup, paper-cut colours, canvas only while it runs ----------
+function celebrate(id) {
+  if (S.celebrated.has(id) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  S.celebrated.add(id);
+  const cv = $('confetti'), ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = ['#FF7A1A', '#F2E8D9', '#8A5632', '#FFB27A', '#5FD27E'];
+  const parts = Array.from({ length: 240 }, (_, i) => {
+    const left = i % 2 === 0, a = (left ? -62 : -118) * Math.PI / 180 + (Math.random() - .5) * .9, v = 12 + Math.random() * 10;
+    return { x: left ? 0 : innerWidth, y: innerHeight * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 7 + Math.random() * 8, h: 10 + Math.random() * 10,
+      r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: colors[i % colors.length] };
+  });
+  const t0 = performance.now();
+  const frame = (t) => {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of parts) {
+      p.vy += .32; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      const sy = Math.abs(Math.cos(p.r * 2));
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2 * sy, p.w, p.h * sy); ctx.restore();
+    }
+    if (t - t0 < 4500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  };
+  requestAnimationFrame(frame);
+}
+if (qs.has('confetti')) setTimeout(() => celebrate('test'), 800);   // ?confetti to check it on the venue screen
+
+// ---------- Start ----------
+(async () => {
+  await Promise.all([loadStartups().catch(() => {}), loadInvestors().catch(() => {})]);
+  await tick();
+  document.fonts.ready.then(() => { const s = S.pc && S.startups.get(S.pc.current_startup); if (s) { fitName($('s-name'), s.name); fitName($('r-name'), s.name); } });   // refit the name once the display face has loaded
+  setInterval(tick, 1000);
+  setInterval(() => loadInvestors().catch(() => {}), 60000);
+})();
+</script>
+</body>
+</html>

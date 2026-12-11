@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060607">
+<title>Investor | The Ten Minute Million | E-Summit '26</title>
+<link rel="icon" type="image/png" href="../favicon-48.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="ds.css">
+<style>
+  /* Investor screen for TTMM. Plain HTML + JS (no build), styled with the E-Summit '26 app design system (ds.css).
+     No backdrop blurs or infinite animations: this runs all day on low-end tablets. */
+  html, body { height: 100%; }
+  body { overscroll-behavior: none; }
+  [hidden] { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+  .lockup { display: flex; align-items: center; gap: 14px; }
+  .lockup img { display: block; }
+  .lockup .ttmm { height: 52px; }
+  .lockup .div { width: 1px; height: 34px; background: rgba(255,255,255,.18); }
+  .lockup .es { height: 38px; }
+  .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---------- Sign in ---------- */
+  #login { min-height: 100%; display: grid; place-items: center; padding: 32px 20px; }
+  #login form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
+  #login .lockup { justify-content: center; margin-bottom: 12px; }
+  #login .lockup .ttmm { height: 72px; } #login .lockup .div { height: 46px; } #login .lockup .es { height: 52px; }
+  #login .head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+  .pw { position: relative; }
+  .pw .input { padding-right: 56px; }
+  .pw .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--text-2); cursor: pointer; border-radius: 50%; }
+  .foot { text-align: center; margin-top: 8px; }
+
+  /* ---------- App shell ---------- */
+  #app { min-height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 20px; padding-top: max(16px, env(safe-area-inset-top)); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+  .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .who .avatar { --sz: 44px; }
+  .who .name { display: flex; flex-direction: column; min-width: 0; }
+  .who .name b { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 16px; min-height: 0; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .lockup .ttmm { height: 44px; } .lockup .es { height: 32px; } }
+  .panel { padding: 28px; display: flex; flex-direction: column; min-height: 0; }
+
+  /* ---------- Stage (the startup on stage) ---------- */
+  .stage { justify-content: center; }
+  .stage-in { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .meta .day { color: var(--text-3); font-size: 15px; font-weight: 600; }
+  .startup { display: flex; align-items: center; gap: 18px; }
+  .startup .avatar { --sz: 84px; flex: none; }
+  .startup .avatar.mono { font-size: 30px; font-weight: 700; color: #FFC39E; background: color-mix(in srgb, var(--primary) 18%, #1C1C20); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent); }
+  .startup h1 { font-size: clamp(30px, 4vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.08; margin: 0; overflow-wrap: anywhere; }
+  .startup p { margin: 6px 0 0; }
+  .target b { color: var(--text); font-weight: 700; }
+
+  .amount { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 6px 0 0; }
+  .amount .cur { font-size: 28px; font-weight: 700; color: var(--text-2); }
+  .amount .val { font-size: clamp(64px, 9vw, 92px); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--text); }
+  .amount .unit { font-size: 22px; font-weight: 700; color: var(--text-2); }
+  .stepper { display: flex; align-items: center; gap: 14px; }
+  .stepper .btn-icon { width: 52px; height: 52px; flex: none; }
+  .stepper .btn-icon .ico { width: 22px; height: 22px; stroke-width: 2.4; }
+
+  .range { -webkit-appearance: none; appearance: none; flex: 1; height: 44px; background: transparent; cursor: pointer; --p: 0%; }
+  .range::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--primary) var(--p), rgba(255,255,255,.09) var(--p)); }
+  .range::-moz-range-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.09); }
+  .range::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--primary); }
+  .range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.55), 0 0 0 5px rgba(235,107,48,.3); }
+  .range::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.55), 0 0 0 5px rgba(235,107,48,.3); }
+  .range:disabled { cursor: not-allowed; opacity: .5; }
+  .ends { display: flex; justify-content: space-between; margin: -10px 66px 0; color: var(--text-3); font-size: 13px; font-weight: 600; }
+
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .quick .chip { min-width: 64px; justify-content: center; }
+  .status-line { display: flex; justify-content: center; min-height: 32px; }
+
+  .wait { align-items: center; text-align: center; gap: 14px; }
+  .wait .orb { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; color: #FFB27A; margin-bottom: 6px;
+    background: radial-gradient(circle at 50% 38%, rgba(255,140,60,.38), rgba(235,107,48,.10) 62%, transparent 72%); }
+  .wait .orb .ico { width: 44px; height: 44px; stroke-width: 1.8; }
+  .wait p { max-width: 380px; }
+
+  /* ---------- Your bids ---------- */
+  .mine { gap: 18px; }
+  .mine .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .committed { text-align: right; }
+  .committed .big { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .committed .big small { font-size: 16px; font-weight: 700; color: var(--text-2); margin-left: 3px; }
+  .days { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; min-height: 0; margin: 0 -6px; padding: 0 6px; }
+  .day-h { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 8px; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; }
+  .row + .row { box-shadow: inset 14px 0 0 var(--surface-2), inset 0 1px 0 rgba(255,255,255,.07); }
+  .row .n { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .amt { font-size: 17px; font-weight: 700; }
+  .rows { background: var(--surface-2); border: 1px solid rgba(255,255,255,.06); border-radius: var(--r-md); overflow: hidden; }
+  @supports (corner-shape: squircle) { .rows { border-radius: 27px; corner-shape: squircle; } }
+  .amt.struck { text-decoration: line-through; color: var(--text-3); }
+  .empty .ico { width: 36px; height: 36px; color: var(--text-3); }
+
+  /* ---------- Toasts ---------- */
+  .toasts { position: fixed; top: 16px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 10; }
+  .toast { pointer-events: auto; backdrop-filter: none; -webkit-backdrop-filter: none; background: #26262C; }
+  .toast .ti { color: var(--c); }
+  .offline { --c: #F2A65A; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide icons (https://lucide.dev), inlined so the page has no icon dependency -->
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+
+<!-- Sign in -->
+<main id="login" hidden>
+  <form id="login-form" novalidate>
+    <div class="lockup">
+      <img class="ttmm" src="../ttmm-logo.png" alt="The Ten Minute Million">
+      <span class="div" aria-hidden="true"></span>
+      <img class="es" src="../esummit26-logo.svg" alt="IIT Bombay's E-Summit '26">
+    </div>
+    <div class="head">
+      <h1 class="t-display">Investor sign in</h1>
+      <p class="t-body">Use the username and password the E-Cell team gave you.</p>
+    </div>
+    <div class="field">
+      <label for="u">Username</label>
+      <div class="input-icon"><svg class="ico"><use href="#i-user"/></svg>
+        <input class="input" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="p">Password</label>
+      <div class="input-icon pw"><svg class="ico"><use href="#i-lock"/></svg>
+        <input class="input" id="p" name="password" type="password" autocomplete="current-password" required>
+        <button class="eye" type="button" id="eye" aria-label="Show password"><svg class="ico"><use href="#i-eye"/></svg></button>
+      </div>
+      <span class="hint error" id="login-err" role="alert" hidden><svg class="ico"><use href="#i-alert"/></svg><span></span></span>
+    </div>
+    <button class="btn-primary btn-lg btn-block" id="login-btn" type="submit"><span>Sign in</span></button>
+    <p class="t-micro foot">THE TEN MINUTE MILLION · E-SUMMIT '26</p>
+  </form>
+</main>
+
+<!-- Bidding -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="lockup">
+      <img class="ttmm" src="../ttmm-logo.png" alt="The Ten Minute Million">
+      <span class="div" aria-hidden="true"></span>
+      <img class="es" src="../esummit26-logo.svg" alt="IIT Bombay's E-Summit '26">
+    </div>
+    <div class="who">
+      <span class="badge badge-sm offline" id="offline" hidden><svg class="ico"><use href="#i-alert"/></svg>Reconnecting</span>
+      <span class="avatar" id="me-avatar"></span>
+      <span class="name"><span class="t-micro">INVESTOR</span><b id="me-name"></b></span>
+      <button class="btn-icon" id="logout" aria-label="Sign out"><svg class="ico"><use href="#i-logout"/></svg></button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card r-lg panel stage" aria-live="polite">
+      <!-- Waiting between pitches -->
+      <div class="stage-in wait" id="wait">
+        <div class="orb"><svg class="ico"><use href="#i-clock"/></svg></div>
+        <h2 class="t-h2" id="wait-title">Waiting for the next pitch</h2>
+        <p class="t-body" id="wait-body">Bidding opens here as soon as the pitch ends. Keep this screen open.</p>
+      </div>
+
+      <!-- Bidding on the startup on stage -->
+      <form class="stage-in" id="bid" hidden novalidate>
+        <div class="meta">
+          <span class="badge badge-sm live" id="state-badge"><svg class="ico"><use href="#i-dot"/></svg><span>Bidding open</span></span>
+          <span class="day" id="s-day"></span>
+        </div>
+        <div class="startup">
+          <span class="avatar" id="s-avatar"></span>
+          <div>
+            <h1 id="s-name"></h1>
+            <p class="t-body target">Needs <b class="num" id="s-target"></b> in total to close the deal</p>
+          </div>
+        </div>
+
+        <div class="amount" aria-hidden="true"><span class="cur">₹</span><span class="val num" id="amt">0</span><span class="unit">Lakhs</span></div>
+        <div>
+          <div class="stepper">
+            <button class="btn-icon" type="button" id="dec" aria-label="Decrease by 1 lakh"><svg class="ico"><use href="#i-minus"/></svg></button>
+            <input class="range" id="range" type="range" min="0" step="1" aria-label="Your bid in lakhs">
+            <button class="btn-icon" type="button" id="inc" aria-label="Increase by 1 lakh"><svg class="ico"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="ends num"><span>0</span><span id="max-label"></span></div>
+        </div>
+        <div class="quick" id="quick"></div>
+        <div class="status-line" id="mine-now"></div>
+        <button class="btn-primary btn-lg btn-block" id="submit" type="submit"><span id="submit-label">Place bid</span></button>
+      </form>
+    </section>
+
+    <aside class="card r-lg panel mine">
+      <div class="head">
+        <div><h2 class="t-title">Your bids</h2><span class="t-caption">Counted once a startup closes its deal</span></div>
+        <div class="committed"><div class="t-micro">COMMITTED</div><div class="big num" id="committed">0<small>L</small></div></div>
+      </div>
+      <div class="days" id="days"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+// ponytail: per-investor cap was environment.AMOUNT (35) in the Angular app; same value here.
+const MAX_BID = 35;
+const DEFAULT_TARGET = 35;          // used when the backend sends no required_amount (the ttmm25 API)
+const POLL_MS = 1500;
+const qs = new URLSearchParams(location.search);
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const API = (qs.get('api') || (LOCAL ? location.origin + '/ttmm25' : 'https://apiserver.ecell.in/ttmm2026')).replace(/\/$/, '');
+const TOKEN_KEY = 'ttmm_investor_token';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'ico'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + name); s.append(u); return s; };
+const lakhs = (n) => `₹${n} L`;
+const initials = (name) => (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+const mediaUrl = (p) => !p ? null : /^https?:/.test(p) ? p : new URL(API).origin + (p.startsWith('/') ? '' : '/') + p;
+
+function setAvatar(node, name, image) {
+  node.replaceChildren(); node.className = 'avatar';
+  const url = mediaUrl(image);
+  if (url) { const img = new Image(); img.alt = ''; img.src = url; img.onerror = () => setAvatar(node, name, null); node.append(img); }
+  else { node.classList.add('mono'); node.textContent = initials(name); }
+}
+
+function toast(msg, sub, kind = 'ok') {
+  const t = el('div', 'toast' + (kind === 'error' ? ' error' : kind === 'info' ? ' info' : ''));
+  const i = icon(kind === 'error' ? 'alert' : 'check'); i.setAttribute('class', 'ico ti');
+  const m = el('div', 'msg'); m.append(el('span', null, msg)); if (sub) m.append(el('small', null, sub));
+  t.append(i, m); $('toasts').append(t);
+  setTimeout(() => t.remove(), kind === 'error' ? 5000 : 3200);
+}
+
+// ---------- API ----------
+class AuthError extends Error {}
+async function api(path, { method = 'GET', form, auth = false } = {}) {
+  const headers = {};
+  if (auth) headers.Authorization = 'Bearer ' + localStorage.getItem(TOKEN_KEY);
+  let body;
+  if (form) { body = new FormData(); for (const [k, v] of Object.entries(form)) body.append(k, v); }
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(`${API}/${path}`, { method, headers, body, signal: ctl.signal });
+    if (r.status === 401 && auth) throw new AuthError();
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.message || data.detail || `HTTP ${r.status}`); e.status = r.status; throw e; }
+    return data;
+  } finally { clearTimeout(timer); }
+}
+
+// ---------- Sign in ----------
+function showLogin() {
+  stopPolling(); localStorage.removeItem(TOKEN_KEY);
+  $('app').hidden = true; $('login').hidden = false; $('u').focus();
+}
+$('eye').onclick = () => {
+  const p = $('p'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  $('eye').replaceChildren(icon(show ? 'eye-off' : 'eye'));
+};
+$('login-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const err = $('login-err'), btn = $('login-btn'), u = $('u').value.trim().toLowerCase(), p = $('p').value;   // logins are stored lowercase; tablets capitalise the first letter
+  const fail = (msg) => { err.querySelector('span').textContent = msg; err.hidden = false; $('p').setAttribute('aria-invalid', 'true'); };
+  err.hidden = true; $('p').removeAttribute('aria-invalid');
+  if (!u || !p) return fail('Enter your username and password.');
+  btn.disabled = true; btn.replaceChildren(icon('loader'), el('span', null, 'Signing in'));
+  try {
+    const data = await api('token', { method: 'POST', form: { email: u, password: p } });
+    if (!data.access) throw Object.assign(new Error(), { status: 401 });
+    localStorage.setItem(TOKEN_KEY, data.access);
+    $('p').value = '';
+    start();
+  } catch (ex) {
+    fail(ex.status === 401 ? 'That username and password don\'t match. Check them and try again.' : 'Can\'t reach the server. Check the Wi-Fi and try again.');
+  } finally { btn.disabled = false; btn.replaceChildren(el('span', null, 'Sign in')); }
+};
+$('logout').onclick = showLogin;
+
+// ---------- State ----------
+const S = { startups: new Map(), portal: null, myBid: null, value: 0, fundings: [], busy: false };
+let pollTimer = null, slowTimer = null, lastKey = '', ticking = false;
+
+const targetOf = (s) => (s && s.required_amount != null ? s.required_amount : DEFAULT_TARGET);
+const funded = (s) => s.total_bid >= targetOf(s);
+
+async function loadStartups() {
+  const list = await api('startup_fetch');
+  S.startups = new Map(list.map((s) => [s.id, s]));
+}
+async function loadMine() {
+  const data = await api('get_investor_funded_startups', { auth: true });
+  if (Array.isArray(data)) S.fundings = data.map((d) => ({ ...d.startup, bid: Number(d.funding) })).filter((f) => f.bid > 0);
+  renderMine();
+}
+async function loadOwnBid() {
+  const d = await api('get_own_funding', { auth: true });
+  S.myBid = d.has_bid && Number(d.bid) > 0 ? Number(d.bid) : null;   // a 0 bid is the same as no bid
+  setValue(S.myBid ?? 0);
+}
+
+async function tick() {
+  if (ticking) return;            // a slow response must not stack up polls
+  ticking = true;
+  try {
+    const pc = await api('portal_control');
+    $('offline').hidden = true;
+    S.portal = pc;
+    const id = pc.current_startup;
+    if (id != null && !S.startups.has(id)) await loadStartups();
+    const s = S.startups.get(id);
+    if (s) { s.total_bid = pc.total_bid ?? s.total_bid; if (pc.required_amount != null) s.required_amount = pc.required_amount; }
+    const key = `${pc.current_scene}|${id}`;
+    if (key !== lastKey) {                       // new pitch or scene: refresh my bid and the list
+      lastKey = key;
+      if (pc.current_scene == 1 && s) await loadOwnBid();
+      loadMine().catch(() => {});
+    }
+    renderStage();
+  } catch (ex) {
+    if (ex instanceof AuthError) return showLogin();
+    $('offline').hidden = false;
+  } finally { ticking = false; }
+}
+function stopPolling() { clearInterval(pollTimer); clearInterval(slowTimer); pollTimer = slowTimer = null; lastKey = ''; }
+
+// ---------- Render ----------
+function renderStage() {
+  const pc = S.portal, s = pc && S.startups.get(pc.current_startup);
+  const bidding = pc && pc.current_scene == 1 && s;
+  $('wait').hidden = !!bidding; $('bid').hidden = !bidding;
+  if (!bidding) {
+    const after = pc && pc.current_scene == 2 && s;
+    $('wait-title').textContent = after ? `Bidding closed for ${s.name}` : 'Waiting for the next pitch';
+    $('wait-body').textContent = after ? 'Results are on the main screen. The next pitch starts shortly.' : 'Bidding opens here as soon as the pitch ends. Keep this screen open.';
+    return;
+  }
+  const open = pc.allow_bids !== false;
+  if ($('s-name').textContent !== s.name) {
+    $('s-name').textContent = s.name;
+    setAvatar($('s-avatar'), s.name, s.image);
+  }
+  $('s-day').textContent = s.day ? `Day ${s.day}` : '';
+  $('s-target').textContent = lakhs(targetOf(s));
+  const badge = $('state-badge');
+  badge.className = 'badge badge-sm ' + (open ? 'live' : 'grey');
+  badge.lastElementChild.textContent = open ? 'Bidding open' : 'Bidding paused';
+  $('range').disabled = $('dec').disabled = $('inc').disabled = !open;
+  for (const c of $('quick').children) c.disabled = !open;
+  renderBidControls();
+}
+
+function setValue(v) {
+  S.value = Math.max(0, Math.min(MAX_BID, Math.round(Number(v) || 0)));
+  renderBidControls();
+}
+function renderBidControls() {
+  const v = S.value, r = $('range');
+  r.max = MAX_BID; $('max-label').textContent = MAX_BID;
+  if (Number(r.value) !== v) r.value = v;
+  r.style.setProperty('--p', (v / MAX_BID * 100) + '%');
+  $('amt').textContent = v;
+  for (const c of $('quick').children) c.setAttribute('aria-pressed', String(Number(c.dataset.v) === v));
+  const now = $('mine-now'); now.replaceChildren();
+  if (S.myBid != null) { const b = el('span', 'badge badge-sm ok'); b.append(icon('check'), el('span', null, `Your bid: ${lakhs(S.myBid)}`)); now.append(b); }
+  else now.append(el('span', 't-caption', 'You haven\'t bid on this startup yet'));
+  const open = S.portal && S.portal.allow_bids !== false;
+  const same = S.myBid != null && S.myBid === v;
+  $('submit').disabled = S.busy || !open || same || (S.myBid == null && v === 0);
+  $('submit-label').textContent = S.busy ? 'Placing bid' : S.myBid == null ? `Place bid · ${lakhs(v)}` : same ? 'Bid placed' : `Update bid to ${lakhs(v)}`;
+}
+
+function renderMine() {
+  const box = $('days'); box.replaceChildren();
+  const current = S.portal && S.portal.current_scene == 1 ? S.portal.current_startup : null;
+  const counts = (f) => f.id !== current && funded(f);
+  $('committed').firstChild.textContent = S.fundings.filter(counts).reduce((a, f) => a + Number(f.bid), 0);
+  if (!S.fundings.length) {
+    const e = el('div', 'empty'); e.append(icon('wallet'), el('span', 't-title', 'No bids yet'), el('span', 't-caption', 'Bids you place show up here.'));
+    box.append(e); return;
+  }
+  const days = [...new Set(S.fundings.map((f) => f.day))].sort();
+  for (const d of days) {
+    const list = S.fundings.filter((f) => f.day === d);
+    const sec = el('section'), h = el('div', 'day-h');
+    h.append(el('span', 't-micro', `DAY ${d}`), el('span', 't-caption num', lakhs(list.filter(counts).reduce((a, f) => a + Number(f.bid), 0))));
+    const rows = el('div', 'rows');
+    for (const f of list) {
+      const row = el('div', 'row');
+      const live = f.id === current, ok = funded(f);
+      const b = el('span', 'badge badge-sm ' + (live ? 'orange' : ok ? 'green' : 'grey'), live ? 'Live' : ok ? 'Funded' : 'Not funded');
+      const amt = el('span', 'amt num', lakhs(f.bid));
+      if (!live && !ok) amt.classList.add('struck');
+      row.append(el('span', 'n', f.name), b, amt);
+      rows.append(row);
+    }
+    sec.append(h, rows); box.append(sec);
+  }
+}
+
+// ---------- Bid controls ----------
+for (const q of [5, 10, 15, 20, 25, MAX_BID]) {
+  const c = el('button', 'chip num', lakhs(q)); c.type = 'button'; c.dataset.v = q;
+  c.onclick = () => setValue(q); $('quick').append(c);
+}
+$('range').oninput = (e) => setValue(e.target.value);
+$('dec').onclick = () => setValue(S.value - 1);
+$('inc').onclick = () => setValue(S.value + 1);
+$('bid').onsubmit = async (e) => {
+  e.preventDefault();
+  const s = S.startups.get(S.portal.current_startup), v = S.value;
+  S.busy = true; renderBidControls();
+  try {
+    await api('bidding', { method: 'POST', auth: true, form: { startup: s.id, bid: v } });
+    S.myBid = v > 0 ? v : null;
+    toast('Bid placed', `${lakhs(v)} in ${s.name}`);
+    loadMine().catch(() => {});
+  } catch (ex) {
+    if (ex instanceof AuthError) return showLogin();
+    toast('Bid not placed', ex.status === 400 ? 'Bidding is closed for this startup.' : 'Couldn\'t reach the server. Try again.', 'error');
+  } finally { S.busy = false; renderBidControls(); }
+};
+
+// ---------- Start ----------
+async function start() {
+  $('login').hidden = true; $('app').hidden = false;
+  try {
+    const me = await api('get_investor_profile', { auth: true });
+    if (me.success === false) throw new AuthError();
+    $('me-name').textContent = me.name || 'Investor';
+    setAvatar($('me-avatar'), me.name, me.image);
+  } catch (ex) {
+    if (ex instanceof AuthError) return showLogin();
+  }
+  await loadStartups().catch(() => {});
+  await tick();
+  pollTimer = setInterval(tick, POLL_MS);
+  slowTimer = setInterval(() => loadMine().catch(() => {}), 6000);   // funded / not funded can change after a pitch
+}
+localStorage.getItem(TOKEN_KEY) ? start() : showLogin();
+</script>
+</body>
+</html>
